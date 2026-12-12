@@ -678,14 +678,94 @@ def extract_stock_logo(data_dir: Path) -> None:
 # ---------------------------------------------------------------------------
 # Fast Patching Engine
 # ---------------------------------------------------------------------------
-def ensure_backups(data_dir: Path) -> Path:
+_VERSION_FILE = "_game_version.json"
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _compute_game_fingerprint(data_dir: Path) -> dict[str, str]:
+    game_dir = data_dir.parent
+    candidates = {
+        "Clone Hero.exe": game_dir / "Clone Hero.exe",
+        "GameAssembly.dll": game_dir / "GameAssembly.dll",
+        "UnityPlayer.dll": game_dir / "UnityPlayer.dll",
+        "global-metadata.dat": data_dir / "il2cpp_data" / "Metadata" / "global-metadata.dat",
+        "Assembly-CSharp.dll": data_dir / "Managed" / "Assembly-CSharp.dll",
+    }
+    return {k: _sha256_file(p) for k, p in candidates.items() if p.is_file()}
+
+
+def _load_backup_fingerprint(bdir: Path) -> dict[str, str] | None:
+    vf = bdir / _VERSION_FILE
+    if not vf.is_file():
+        return None
+    try:
+        data = json.loads(vf.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and isinstance(data.get("core_hashes"), dict):
+            return data["core_hashes"]
+    except Exception:
+        pass
+    return None
+
+
+def _save_backup_fingerprint(bdir: Path, fp: dict[str, str]) -> None:
+    try:
+        payload = {"schema": 1, "core_hashes": fp}
+        (bdir / _VERSION_FILE).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _reset_stale_backup(data_dir: Path, bdir: Path, fp: dict[str, str]) -> None:
+    """Clear outdated backups after a Clone Hero update and capture fresh stock files."""
+    for fname in ASSETS_TO_BACKUP:
+        try:
+            (bdir / fname).unlink(missing_ok=True)
+        except OSError:
+            pass
+    for meta_name in ("_patch_state.json", "_sfx_state.json"):
+        try:
+            (bdir / meta_name).unlink(missing_ok=True)
+        except OSError:
+            pass
+    old_sfx_dir = bdir / "StreamingAssets"
+    if old_sfx_dir.is_dir():
+        shutil.rmtree(old_sfx_dir, ignore_errors=True)
+    for fname in ASSETS_TO_BACKUP:
+        src = data_dir / fname
+        if src.is_file():
+            shutil.copyfile(src, bdir / fname)
+    _save_backup_fingerprint(bdir, fp)
+
+
+def ensure_backups(data_dir: Path, status_cb=None) -> Path:
     bdir = data_dir / "_stock_backup"
     bdir.mkdir(exist_ok=True)
+
+    current_fp = _compute_game_fingerprint(data_dir)
+    saved_fp = _load_backup_fingerprint(bdir)
+
+    if saved_fp is not None and current_fp and saved_fp != current_fp:
+        if status_cb:
+            status_cb("Clone Hero update detected — refreshing clean stock backup...")
+        _reset_stale_backup(data_dir, bdir, current_fp)
+        return bdir
+
     for fname in ASSETS_TO_BACKUP:
         src = data_dir / fname
         dst = bdir / fname
         if src.is_file() and not dst.is_file():
             shutil.copyfile(src, dst)
+
+    if saved_fp is None and current_fp:
+        _save_backup_fingerprint(bdir, current_fp)
+
     return bdir
 
 
@@ -1265,7 +1345,7 @@ def install_video_bg(src_str: str, status_cb) -> tuple[Path | None, str]:
 
 def apply_theme_to_clone_hero(data_dir: Path, cfg: dict, status_cb) -> str:
     t_start = time.perf_counter()
-    bdir = ensure_backups(data_dir)
+    bdir = ensure_backups(data_dir, status_cb)
     state = _load_patch_state(bdir)
     t_bak = time.perf_counter() - t_start
 
@@ -1902,10 +1982,22 @@ def apply_theme_to_clone_hero(data_dir: Path, cfg: dict, status_cb) -> str:
     menu_sfx.apply_menu_sfx(data_dir, bdir, cfg, find_ffmpeg(), status_cb)
     return f"Theme applied in {elapsed:.1f}s! {vid_note}".strip()
 
-def restore_stock_assets(data_dir: Path, status_cb) -> None:
+def restore_stock_assets(data_dir: Path, status_cb) -> str:
     bdir = data_dir / "_stock_backup"
     if not bdir.is_dir():
         raise FileNotFoundError("No backup folder found. Nothing to restore.")
+
+    current_fp = _compute_game_fingerprint(data_dir)
+    saved_fp = _load_backup_fingerprint(bdir)
+    if saved_fp is not None and current_fp and saved_fp != current_fp:
+        status_cb("Clone Hero update detected — clearing outdated backup...")
+        _reset_stale_backup(data_dir, bdir, current_fp)
+        return (
+            "Clone Hero was updated since your last backup.\n\n"
+            "To prevent crashes, your outdated backup was NOT restored over the new game files. "
+            "Your backup has been safely refreshed to match the current Clone Hero version."
+        )
+
     status_cb("Restoring stock theme...")
     for fname in ASSETS_TO_BACKUP:
         src = bdir / fname
@@ -1917,6 +2009,9 @@ def restore_stock_assets(data_dir: Path, status_cb) -> None:
         pass
     menu_sfx.restore_stock_sfx(data_dir, data_dir / "_stock_backup")
     update_settings_ini(anim_enabled=True, enable_bg_video=False)
+    if saved_fp is None and current_fp:
+        _save_backup_fingerprint(bdir, current_fp)
+    return ""
 
 
 # ---------------------------------------------------------------------------
@@ -2641,6 +2736,51 @@ class ThemeStudioApp(tk.Tk):
         p = self.presets.get(name)
         if not p:
             return
+        self._apply_cfg_dict(p)
+
+    def _reset_ui_to_stock(self):
+        self.preset_name.set("")
+        self._apply_cfg_dict({
+            "bg_top": "#071024",
+            "bg_bot": "#122b57",
+            "panel": "#0d1b36",
+            "accent": "#3b82f6",
+            "smoke": 50,
+            "bg_dim": 0,
+            "panel_op": 55,
+            "logo_glow": 0,
+            "logo_x": 0,
+            "logo_y": 0,
+            "logo_scale": 100,
+            "logo_mode": "stock",
+            "logo_vfx": "None",
+            "logo_vfx_speed": 100,
+            "logo_vfx_glow": 100,
+            "logo_image": "",
+            "bg_image": "",
+            "bg_video": "",
+            "video_fit": "Fill",
+            "splash_mode": "stock",
+            "splash_text": "",
+            "splash_texts": [""],
+            "splash_color": "#ffffff",
+            "splash_colors": ["#ffffff"],
+            "splash_x": 0,
+            "splash_y": 0,
+            "splash_scale": 100,
+            "splash_vfx": "None",
+            "splash_vfx_list": ["None"],
+            "splash_vfx_speed": 100,
+            "splash_vfx_glow": 100,
+            "sfx_pack": "Stock",
+            "sfx_volume": 100,
+            "sfx_scroll_up": "",
+            "sfx_scroll_down": "",
+            "sfx_confirm": "",
+            "sfx_cancel": "",
+        })
+
+    def _apply_cfg_dict(self, p: dict):
         bt = p.get("bg_top", "#09080b")
         bb = p.get("bg_bot", "#24080e")
         p_col = p.get("panel", "#14090c")
@@ -3318,8 +3458,13 @@ class ThemeStudioApp(tk.Tk):
 
         def worker():
             try:
-                restore_stock_assets(dd, lambda s: self.after(0, lambda m=s: self.status_text.set(m)))
-                self.after(0, lambda: self.status_text.set("Stock theme restored!"))
+                notice = restore_stock_assets(dd, lambda s: self.after(0, lambda m=s: self.status_text.set(m)))
+                if notice:
+                    self.after(0, lambda: self.status_text.set("Backup refreshed for updated Clone Hero."))
+                    self.after(0, lambda m=notice: messagebox.showinfo("Clone Hero Update Detected", m))
+                else:
+                    self.after(0, self._reset_ui_to_stock)
+                    self.after(0, lambda: self.status_text.set("Stock theme restored!"))
             except Exception as e:
                 err = str(e)
                 self.after(0, lambda m=err: self.status_text.set(f"Error: {m}"))
