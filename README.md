@@ -40,7 +40,14 @@ A standalone Windows desktop editor for customizing \*\*Clone Hero v1.1\*\* menu
 
 > \*\*Windows SmartScreen Note:\*\* Because this is an unsigned community-built `.exe`, Windows Defender SmartScreen may show a warning on first run. Click \*\*More info → Run anyway\*\*. All Python source files are included in this repository so you can inspect or build it yourself.
 
+## Good to Know
 
+* **Clone Hero v1.1 (Windows) only:** Built for Clone Hero v1.1 on Windows. Your songs, scores, and profiles live in a separate folder and are never touched.
+* **Set it and forget it:** Apply your theme, close Theme Studio, and launch Clone Hero normally—nothing runs in the background.
+* **Automatic update protection:** If Clone Hero gets an update or hotfix, Theme Studio detects the version change automatically so outdated backups never overwrite new game files.
+* **Installed in `Program Files`?** Windows locks down `C:\Program Files\Clone Hero`. If clicking Apply gives a permission error, right-click `Clone Hero Theme Studio.exe` and choose **Run as administrator**.
+* **Portable installs:** If you use a looping video background on a Portable install, you may need to turn menu videos on manually inside Clone Hero's in-game settings.
+* **Windows "Protected your PC" popup:** Because this is a free, unsigned indie tool, Windows SmartScreen may warn you on first launch. Click **More info → Run anyway** (or inspect and run the open Python source code right from this repo).
 
 \## Requirements
 
