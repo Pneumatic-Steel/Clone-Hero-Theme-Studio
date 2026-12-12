@@ -1,57 +1,37 @@
-\# Clone Hero Theme Studio
+# Clone Hero Theme Studio
 
+Standalone Windows theme, logo, splash, VFX, and SFX editor for **Clone Hero v1.1**.
 
+## Features
 
-A standalone Windows desktop editor for customizing \*\*Clone Hero v1.1\*\* menus, backgrounds, logos, splash text, shader VFX, and menu SFX—with a live preview and automatic stock backups. No MelonLoader, BepInEx, or manual Unity asset editing required.
+* **Colors & Opacity:** Customize background gradients, menu panels, accent/smoke colors, panel opacity, and background dimming—either synced across all screens or styled separately for the Main Menu and Song List.
+* **Custom Backgrounds:** Apply static images or looping videos with Fill, Fit, and Stretch scaling.
+* **Logo Editor & VFX:** Use the stock logo, tint it, or drop in a custom image with drag-to-position, scaling, glow, and animated VFX.
+* **Custom Splash Text & VFX:** Keep stock, hide it, or add custom splash lines with per-line colors, positioning, scaling, and animated VFX.
+* **Menu SFX:** Swap menu sounds using built-in SFX packs or your own custom audio files with volume control.
+* **Live Preview:** Preview Title, Main Menu, and Song List changes before applying.
+* **Presets & Theme Cycle:** Includes built-in presets (including **Mario**), preset Import/Export, and optional favorite cycling on launch.
+* **One-Click Restore Stock:** Automatically backs up your original files before patching so you can revert to vanilla Clone Hero anytime.
 
+## Quick Start
 
+1. Download the latest `.exe` from the [Releases](https://github.com/Pneumatic-Steel/Clone-Hero-Theme-Studio/releases) page.
+2. Close Clone Hero completely.
+3. Run `Clone Hero Theme Studio.exe` and point **Game Data** to your `Clone Hero_Data` folder.
+4. Pick a preset (try **Mario** at the bottom of the dropdown) or build your own, then click **Apply Theme to Clone Hero**.
+5. Click **Restore Stock** anytime to return to vanilla Clone Hero.
 
-\## Features
-
-\* \*\*Live Interactive Preview:\*\* Switch between Title Screen, Main Menu, and Song List views, and drag the logo or splash text directly into position.
-
-\* \*\*Full UI \& Settings Tinting:\*\* Recolor and adjust opacity across the Main Menu, Song List, and Settings menu (including General, Audio, Video, and Gameplay sub-menus), with split Main Menu / Song List styling.
-
-\* \*\*Custom Backgrounds \& Videos:\*\* Use custom gradients, static images, or looping background videos with dim and fit controls.
-
-\* \*\*Logo Editor \& Shader VFX:\*\* Keep the stock logo, tint it to your accent color, or drop in a custom PNG (auto-trimmed) with scale, offset, glow, and animated shader VFX—plus automatic Unity boot-splash replacement.
-
-\* \*\*Custom Splash Text \& VFX:\*\* Keep stock, hide, or add up to 5 custom splash lines with per-line colors and animated shader VFX (like RGB).
-
-\* \*\*Custom Menu SFX \& Theme Cycle:\*\* Swap menu sound effects and rotate automatically through your favorite presets.
-
-\* \*\*Safe One-Click Restore:\*\* Automatically backs up your original game files to `Clone Hero\_Data\\\_stock\_backup\\` on first apply so \*\*Restore Stock\*\* always returns you to vanilla.
-
-\* \*\*Built-In Showcase Preset:\*\* Includes a locked `Mario` example preset out of the box so you can see custom visuals, RGB splash lines, logo VFX, and SFX working immediately.
-
-
-
-\## Quick Start
-
-1\. Download `Clone-Hero-Theme-Studio-v1.0.zip` from the \*\*\[Releases](../../releases)\*\* page and extract it anywhere.
-
-2\. Close Clone Hero completely.
-
-3\. Run `Clone Hero Theme Studio.exe` and point \*\*Game Data\*\* to your `Clone Hero\_Data` folder if it is not detected automatically.
-
-4\. Pick a preset (try \*\*Mario\*\* at the bottom of the dropdown) or build your own, then click \*\*Apply Theme to Clone Hero\*\*.
-
-
-
-> \*\*Windows SmartScreen Note:\*\* Because this is an unsigned community-built `.exe`, Windows Defender SmartScreen may show a warning on first run. Click \*\*More info → Run anyway\*\*. All Python source files are included in this repository so you can inspect or build it yourself.
+> **Windows SmartScreen Note:** Because this is a free, unsigned community-built `.exe`, Windows may show a warning on first run. Click **More info → Run anyway**. All Python source files are right here in this repo if you want to inspect or build it yourself.
 
 ## Good to Know
 
-* **Clone Hero v1.1 (Windows) only:** Built for Clone Hero v1.1 on Windows. Your songs, scores, and profiles live in a separate folder and are never touched.
+* **Clone Hero v1.1 (Windows) only:** Built specifically for Clone Hero v1.1 on Windows. Your songs, scores, and profiles live in a separate folder and are never touched.
 * **Set it and forget it:** Apply your theme, close Theme Studio, and launch Clone Hero normally—nothing runs in the background.
-* **Automatic update protection:** If Clone Hero gets an update or hotfix, Theme Studio detects the version change automatically so outdated backups never overwrite new game files.
+* **Automatic update protection:** If Clone Hero receives an update or hotfix, Theme Studio detects the version change automatically so outdated backups never overwrite new game files.
 * **Installed in `Program Files`?** Windows locks down `C:\Program Files\Clone Hero`. If clicking Apply gives a permission error, right-click `Clone Hero Theme Studio.exe` and choose **Run as administrator**.
 * **Portable installs:** If you use a looping video background on a Portable install, you may need to turn menu videos on manually inside Clone Hero's in-game settings.
-* **Windows "Protected your PC" popup:** Because this is a free, unsigned indie tool, Windows SmartScreen may warn you on first launch. Click **More info → Run anyway** (or inspect and run the open Python source code right from this repo).
 
-\## Requirements
+## Requirements
 
-\* Windows 10 / 11 (64-bit)
-
-\* Clone Hero v1.1 (tested on `v1.1.0.6161-final`)
-
+* Windows 10 / 11 (64-bit)
+* Clone Hero v1.1 (Windows)
