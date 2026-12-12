@@ -1,0 +1,60 @@
+{
+  "Mario": {
+    "bg_top": "#b98237",
+    "bg_bot": "#7e5618",
+    "song_bg_top": "#b98237",
+    "song_bg_bot": "#7e5618",
+    "panel": "#d69d29",
+    "song_panel": "#d69d29",
+    "accent": "#e11d48",
+    "smoke": 64,
+    "bg_dim": 20,
+    "song_bg_dim": 20,
+    "panel_op": 0,
+    "song_panel_op": 0,
+    "logo_glow": 80,
+    "logo_x": 0,
+    "logo_y": 0,
+    "logo_scale": 141,
+    "logo_mode": "custom",
+    "logo_vfx": "Chrome Sheen",
+    "sfx_pack": "Custom",
+    "sfx_volume": 110,
+    "sfx_scroll_up": "__BUNDLED__/bundled_presets/Mario/mario-big-jump-sound-effect.mp3",
+    "sfx_scroll_down": "__BUNDLED__/bundled_presets/Mario/mario-big-jump-sound-effect.mp3",
+    "sfx_confirm": "__BUNDLED__/bundled_presets/Mario/coin.mp3",
+    "sfx_cancel": "__BUNDLED__/bundled_presets/Mario/coin.mp3",
+    "bg_image": "",
+    "song_bg_image": "",
+    "logo_image": "__BUNDLED__/bundled_presets/Mario/Gemini_Generated_Image_s092xss092xss092.png",
+    "splash_mode": "custom",
+    "splash_text": "IT'S A ME!!",
+    "splash_texts": [
+      "IT'S A ME!!",
+      "WAHOO!!",
+      "LET'S A GO!!",
+      "MAMMA MIA!!"
+    ],
+    "splash_colors": [
+      "#ffffff",
+      "#ffffff",
+      "#ffffff",
+      "#ffffff"
+    ],
+    "splash_color": "#ffffff",
+    "splash_vfx_list": [
+      "RGB",
+      "RGB",
+      "RGB",
+      "RGB"
+    ],
+    "splash_vfx": "RGB",
+    "splash_x": 0,
+    "splash_y": 30,
+    "splash_scale": 117,
+    "bg_video": "__BUNDLED__/bundled_presets/Mario/SuperMarioGIF-ezgif.com-gif-to-mp4-converter.mp4",
+    "video_fit": "Fill",
+    "song_bg_video": "__BUNDLED__/bundled_presets/Mario/SuperMarioGIF-ezgif.com-gif-to-mp4-converter.mp4",
+    "song_video_fit": "Fill"
+  }
+}
